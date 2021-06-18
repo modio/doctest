@@ -360,6 +360,11 @@ DOCTEST_SUPPRESS_PUBLIC_WARNINGS_PUSH
 #undef DOCTEST_CONFIG_POSIX_SIGNALS
 #endif // DOCTEST_CONFIG_NO_POSIX_SIGNALS
 
+#if defined(DOCTEST_CONFIG_CUSTOM_CRASH_HANDLER)
+#undef DOCTEST_CONFIG_POSIX_SIGNALS
+#undef DOCTEST_CONFIG_WINDOWS_SEH
+#endif
+
 #ifndef DOCTEST_CONFIG_NO_EXCEPTIONS
 #if !defined(__cpp_exceptions) && !defined(__EXCEPTIONS) && !defined(_CPPUNWIND) || defined(__wasi__)
 #define DOCTEST_CONFIG_NO_EXCEPTIONS
@@ -5076,12 +5081,23 @@ DOCTEST_SUPPRESS_PRIVATE_WARNINGS_PUSH
 namespace doctest {
 namespace detail {
 
-#if !defined(DOCTEST_CONFIG_POSIX_SIGNALS) && !defined(DOCTEST_CONFIG_WINDOWS_SEH)
-struct FatalConditionHandler {
-    static void reset();
-    static void allocateAltStackMem();
-    static void freeAltStackMem();
-};
+#if defined(DOCTEST_CONFIG_CUSTOM_CRASH_HANDLER)
+    struct FatalConditionHandler
+    {
+        FatalConditionHandler();
+        ~FatalConditionHandler();
+
+        static void reset();
+        static void allocateAltStackMem();
+        static void freeAltStackMem();
+    };
+#elif !defined(DOCTEST_CONFIG_POSIX_SIGNALS) && !defined(DOCTEST_CONFIG_WINDOWS_SEH)
+    struct FatalConditionHandler
+    {
+        static void reset() {}
+        static void allocateAltStackMem() {}
+        static void freeAltStackMem() {}
+    };
 #else // DOCTEST_CONFIG_POSIX_SIGNALS || DOCTEST_CONFIG_WINDOWS_SEH
 
 void reportFatal(const std::string &message);
@@ -5165,7 +5181,6 @@ DOCTEST_SUPPRESS_PRIVATE_WARNINGS_POP
 
 #ifndef DOCTEST_PARTS_PRIVATE_XML
 #define DOCTEST_PARTS_PRIVATE_XML
-
 
 DOCTEST_SUPPRESS_PRIVATE_WARNINGS_PUSH
 
