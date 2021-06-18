@@ -592,7 +592,7 @@ DOCTEST_SUPPRESS_PUBLIC_WARNINGS_POP
 #define DOCTEST_BREAK_INTO_DEBUGGER() __asm__("int $3\n" ::) // NOLINT(hicpp-no-assembler)
 #else
 #include <signal.h>
-#define DOCTEST_BREAK_INTO_DEBUGGER() (static_cast<void>(0))
+#define DOCTEST_BREAK_INTO_DEBUGGER() raise(SIGTRAP)
 #endif
 
 #elif defined(DOCTEST_PLATFORM_MAC)
