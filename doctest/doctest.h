@@ -963,7 +963,6 @@ public:
 };
 
 DOCTEST_INTERFACE String operator+(const String &lhs, const String &rhs);
-
 DOCTEST_INTERFACE bool operator==(const String &lhs, const String &rhs);
 DOCTEST_INTERFACE bool operator!=(const String &lhs, const String &rhs);
 DOCTEST_INTERFACE bool operator<(const String &lhs, const String &rhs);
