@@ -83,6 +83,8 @@ struct DOCTEST_INTERFACE ResultBuilder : public AssertData {
         m_failed = !RelationalComparator<comparison, L, R>()(lhs, rhs);
         if (m_failed || getContextOptions()->success) {
             m_decomp = stringifyBinaryExpr(lhs, ", ", rhs);
+            m_expected = toString(rhs);
+            m_actual = toString(lhs);
         }
         return !m_failed;
     }

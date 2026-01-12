@@ -1631,6 +1631,8 @@ struct DOCTEST_INTERFACE AssertData {
 
     // for normal asserts
     String m_decomp;
+    String m_expected;
+    String m_actual;
 
     // for specific exception-related asserts
     bool m_threw_as;
@@ -1876,6 +1878,8 @@ struct DOCTEST_INTERFACE ResultBuilder : public AssertData {
         m_failed = !RelationalComparator<comparison, L, R>()(lhs, rhs);
         if (m_failed || getContextOptions()->success) {
             m_decomp = stringifyBinaryExpr(lhs, ", ", rhs);
+            m_expected = toString(rhs);
+            m_actual   = toString(lhs);
         }
         return !m_failed;
     }

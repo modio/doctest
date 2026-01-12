@@ -25,6 +25,8 @@ struct DOCTEST_INTERFACE AssertData {
 
     // for normal asserts
     String m_decomp;
+    String m_expected;
+    String m_actual;
 
     // for specific exception-related asserts
     bool m_threw_as;
