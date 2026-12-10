@@ -4,11 +4,11 @@
 
 // helper for throwing exceptions
 template <typename T>
-int throw_if(bool in, const T& ex) {
-    if(in)
+int throw_if(bool in, const T &ex) {
+    if (in)
 #ifndef DOCTEST_CONFIG_NO_EXCEPTIONS
-        throw ex;
-#else  // DOCTEST_CONFIG_NO_EXCEPTIONS
+        throw ex; // NOLINT
+#else
         ((void)ex);
 #endif // DOCTEST_CONFIG_NO_EXCEPTIONS
     return 42;
@@ -22,10 +22,11 @@ TEST_SUITE("some TS") {
     }
 }
 
-REGISTER_EXCEPTION_TRANSLATOR(int& in) {
+REGISTER_EXCEPTION_TRANSLATOR(int &in) {
     return doctest::toString(in);
 }
 
+// Removes class on MSVC
 TYPE_TO_STRING(doctest::String);
 
 TEST_CASE_TEMPLATE("template 1", T, char) {
@@ -46,11 +47,11 @@ DOCTEST_GCC_SUPPRESS_WARNING("-Weffc++")
 DOCTEST_GCC_SUPPRESS_WARNING("-Wstrict-overflow")
 #endif // gcc 5
 
-struct SomeFixture
-{
+// NOLINTBEGIN
+struct SomeFixture {
     int data;
     SomeFixture() noexcept
-            : data(42) {
+        : data(42) {
         // setup here
     }
 
@@ -58,6 +59,7 @@ struct SomeFixture
         // teardown here
     }
 };
+// NOLINTEND
 
 TEST_CASE_FIXTURE(SomeFixture, "fixtured test") {
     data /= 2;
