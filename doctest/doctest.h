@@ -360,9 +360,9 @@ DOCTEST_SUPPRESS_PUBLIC_WARNINGS_PUSH
 #undef DOCTEST_CONFIG_POSIX_SIGNALS
 #endif // DOCTEST_CONFIG_NO_POSIX_SIGNALS
 
-#if defined(DOCTEST_CONFIG_CUSTOM_CRASH_HANDLER)
-#undef DOCTEST_CONFIG_POSIX_SIGNALS
-#undef DOCTEST_CONFIG_WINDOWS_SEH
+#if defined (DOCTEST_CONFIG_CUSTOM_CRASH_HANDLER)
+#undef DOCTEST_CONFIG_POSIX_SIGNALS 
+#undef DOCTEST_CONFIG_WINDOWS_SEH 
 #endif
 
 #ifndef DOCTEST_CONFIG_NO_EXCEPTIONS
@@ -963,6 +963,7 @@ public:
 };
 
 DOCTEST_INTERFACE String operator+(const String &lhs, const String &rhs);
+
 DOCTEST_INTERFACE bool operator==(const String &lhs, const String &rhs);
 DOCTEST_INTERFACE bool operator!=(const String &lhs, const String &rhs);
 DOCTEST_INTERFACE bool operator<(const String &lhs, const String &rhs);
@@ -5084,23 +5085,14 @@ DOCTEST_SUPPRESS_PRIVATE_WARNINGS_PUSH
 namespace doctest {
 namespace detail {
 
-#if defined(DOCTEST_CONFIG_CUSTOM_CRASH_HANDLER)
-    struct FatalConditionHandler
-    {
-        FatalConditionHandler();
-        ~FatalConditionHandler();
-
-        static void reset();
-        static void allocateAltStackMem();
-        static void freeAltStackMem();
-    };
-#elif !defined(DOCTEST_CONFIG_POSIX_SIGNALS) && !defined(DOCTEST_CONFIG_WINDOWS_SEH)
-    struct FatalConditionHandler
-    {
-        static void reset() {}
-        static void allocateAltStackMem() {}
-        static void freeAltStackMem() {}
-    };
+#if !defined(DOCTEST_CONFIG_POSIX_SIGNALS) && !defined(DOCTEST_CONFIG_WINDOWS_SEH)
+struct FatalConditionHandler {
+    FatalConditionHandler();
+    ~FatalConditionHandler();
+    static void reset();
+    static void allocateAltStackMem();
+    static void freeAltStackMem();
+};
 #else // DOCTEST_CONFIG_POSIX_SIGNALS || DOCTEST_CONFIG_WINDOWS_SEH
 
 void reportFatal(const std::string &message);
@@ -5184,6 +5176,7 @@ DOCTEST_SUPPRESS_PRIVATE_WARNINGS_POP
 
 #ifndef DOCTEST_PARTS_PRIVATE_XML
 #define DOCTEST_PARTS_PRIVATE_XML
+
 
 DOCTEST_SUPPRESS_PRIVATE_WARNINGS_PUSH
 
@@ -7875,7 +7868,23 @@ DOCTEST_SUPPRESS_PRIVATE_WARNINGS_PUSH
 namespace doctest {
 namespace detail {
 
-#if !defined(DOCTEST_CONFIG_POSIX_SIGNALS) && !defined(DOCTEST_CONFIG_WINDOWS_SEH)
+#if defined(DOCTEST_CONFIG_CUSTOM_CRASH_HANDLER)
+    
+void reportFatal(const std::string &message) {
+    g_cs->failure_flags |= TestCaseFailureReason::Crash;
+
+    DOCTEST_ITERATE_THROUGH_REPORTERS(test_case_exception, {message.c_str(), true});
+
+    for (size_t i = g_cs->traversal.unwindActiveSubcases(); i > 0; --i)
+        DOCTEST_ITERATE_THROUGH_REPORTERS(subcase_end, DOCTEST_EMPTY);
+    g_cs->finalizeTestCaseData();
+
+    DOCTEST_ITERATE_THROUGH_REPORTERS(test_case_end, *g_cs);
+
+    DOCTEST_ITERATE_THROUGH_REPORTERS(test_run_end, *g_cs);
+}
+
+#elif !defined(DOCTEST_CONFIG_POSIX_SIGNALS) && !defined(DOCTEST_CONFIG_WINDOWS_SEH)
 void FatalConditionHandler::reset() {}
 void FatalConditionHandler::allocateAltStackMem() {}
 void FatalConditionHandler::freeAltStackMem() {}
@@ -7896,6 +7905,8 @@ void reportFatal(const std::string &message) {
 }
 
 #ifdef DOCTEST_PLATFORM_WINDOWS
+FatalConditionHandler::FatalConditionHandler() {}
+~FatalConditionHandler::FatalConditionHandler() {}
 
 // There is no 1-1 mapping between signals and windows exceptions.
 // Windows can easily distinguish between SO and SigSegV,
@@ -8037,6 +8048,9 @@ SignalDefs signalDefs[] = {
 static_assert(
     DOCTEST_COUNTOF(signalDefs) == DOCTEST_COUNTOF(FatalConditionHandler::oldSigActions), "arrays should match in size"
 );
+
+FatalConditionHandler::FatalConditionHandler() {}
+~FatalConditionHandler::FatalConditionHandler() {}
 
 void FatalConditionHandler::handleSignal(int sig) {
     const char *name = "<unknown signal>";
