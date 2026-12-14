@@ -7885,6 +7885,8 @@ void reportFatal(const std::string &message) {
 }
 
 #elif !defined(DOCTEST_CONFIG_POSIX_SIGNALS) && !defined(DOCTEST_CONFIG_WINDOWS_SEH)
+FatalConditionHandler::FatalConditionHandler() {}
+FatalConditionHandler::~FatalConditionHandler() {}
 void FatalConditionHandler::reset() {}
 void FatalConditionHandler::allocateAltStackMem() {}
 void FatalConditionHandler::freeAltStackMem() {}
