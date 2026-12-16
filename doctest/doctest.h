@@ -7907,9 +7907,6 @@ void reportFatal(const std::string &message) {
 }
 
 #ifdef DOCTEST_PLATFORM_WINDOWS
-FatalConditionHandler::FatalConditionHandler() {}
-FatalConditionHandler::~FatalConditionHandler() {}
-
 // There is no 1-1 mapping between signals and windows exceptions.
 // Windows can easily distinguish between SO and SigSegV,
 // but SigInt, SigTerm, etc are handled differently.
