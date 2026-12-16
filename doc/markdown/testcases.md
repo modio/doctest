@@ -1,6 +1,8 @@
 ## Test cases
 
-While **doctest** fully supports the traditional, xUnit, style of class-based fixtures containing test case methods this is not the preferred style. Instead **doctest** provides a powerful mechanism for nesting subcases within a test case. For a more detailed discussion and examples see the [**tutorial**](tutorial.md#test-cases-and-subcases).
+While **doctest** fully supports the traditional, xUnit, style of class-based fixtures containing test case methods, this is not the preferred style.
+Instead **doctest** provides a powerful mechanism for nesting subcases within a test case.
+For a more detailed discussion and examples see the [**tutorial**](tutorial.md#test-cases-and-subcases).
 
 Test cases and subcases are very easy to use in practice:
 
@@ -25,6 +27,10 @@ In addition to **doctest**'s take on the classic style of test cases, **doctest*
 
 This macro maps onto ```TEST_CASE``` and works in the same way, except that the test case name will be prefixed by "Scenario: "
 
+* **SCENARIO_METHOD(** _fixture_, _scenario name_ **)**
+
+This macro maps onto `TEST_CASE_FIXTURE` and works in the same way, except that the test case name will be prefixed by "Scenario: "
+
 * **SCENARIO_TEMPLATE(** _scenario name_, _type_, _list of types_ **)**
 
 This macro maps onto ```TEST_CASE_TEMPLATE``` and works in the same way, except that the test case name will be prefixed by "Scenario: "
@@ -39,16 +45,17 @@ This macro maps onto ```TEST_CASE_TEMPLATE_DEFINE``` and works in the same way, 
 
 These macros map onto ```SUBCASE```s except that the subcase names are the _something_s prefixed by "given: ", "when: " or "then: " respectively.
 
+* **AND_GIVEN(** _something_ **)**
 * **AND_WHEN(** _something_ **)**
 * **AND_THEN(** _something_ **)**
 
-Similar to ```WHEN``` and ```THEN``` except that the prefixes start with "and ". These are used to chain ```WHEN```s and ```THEN```s together.
+Similar to `GIVEN` / `WHEN` / `THEN` except that the prefixes start with "and ". These are used to chain `GIVEN`s / `WHEN`s / `THEN`s together.
 
 When any of these macros are used the console reporter recognises them and formats the test case header such that the Givens, Whens and Thens are aligned to aid readability.
 
 Other than the additional prefixes and the formatting in the console reporter these macros behave exactly as ```TEST_CASE```s and ```SUBCASE```s. As such there is nothing enforcing the correct sequencing of these macros - that's up to the programmer!
 
-Note that when using the [`--test-case=<filters>`](https://github.com/onqtam/doctest/blob/master/doc/markdown/commandline.md) command line option (or `--subcase=<filters>`) you will have to pass the prefix `Scenario: ` as well.
+Note that when using the [`--test-case=<filters>`](https://github.com/doctest/doctest/blob/master/doc/markdown/commandline.md) command line option (or `--subcase=<filters>`) you will have to pass the prefix `Scenario: ` as well.
 
 ## Test fixtures
 
@@ -58,10 +65,14 @@ Although **doctest** allows you to group tests together as subcases within a tes
 class UniqueTestsFixture {
 private:
     static int uniqueID;
+
 protected:
     DBConnection conn;
+
 public:
-    UniqueTestsFixture() : conn(DBConnection::createConnection("myDB")) {}
+    UniqueTestsFixture()
+        : conn(DBConnection::createConnection("myDB")) {}
+
 protected:
     int getID() {
         return ++uniqueID;
@@ -110,9 +121,7 @@ Then test cases from specific test suites can be executed with the help of filte
 Test cases can be *decorated* with additional attributes like this:
 
 ```c++
-TEST_CASE("name"
-          * doctest::description("shouldn't take more than 500ms")
-          * doctest::timeout(0.5)) {
+TEST_CASE("name" * doctest::description("shouldn't take more than 500ms") * doctest::timeout(0.5)) {
     // asserts
 }
 ```
@@ -122,8 +131,8 @@ Multiple decorators can be used at the same time. These are the currently suppor
 - **```skip(bool = true)```** - marks the test case to be skipped from execution - unless the ```--no-skip``` option is used
 - **```no_breaks(bool = true)```** - no breaking into the debugger for asserts in the test case - useful in combination with `may_fail`/`should_fail`/`expected_failures`
 - **```no_output(bool = true)```** - no output from asserts in the test case - useful in combination with `may_fail`/`should_fail`/`expected_failures`
-- **```may_fail(bool = true)```** - doesn't fail the test if any given assertion fails (but still reports it) - this can be useful to flag a work-in-progress, or a known issue that you don't want to immediately fix but still want to track in the your tests
-- **```should_fail(bool = true)```** - like **```may_fail()```** but fails the test if it passes - his can be useful if you want to be notified of accidental, or third-party, fixes
+- **```may_fail(bool = true)```** - doesn't fail the test if any given assertion fails (but still reports it) - this can be useful to flag a work-in-progress, or a known issue that you don't want to immediately fix but still want to track in your tests
+- **```should_fail(bool = true)```** - like **```may_fail()```** but fails the test if it passes - this can be useful if you want to be notified of accidental, or third-party, fixes
 - **```expected_failures(int)```** - defines the number of assertions that are expected to fail within the test case - reported as failure when the number of failed assertions is different than the declared expected number of failures
 - **```timeout(double)```** - fails the test case if its execution exceeds this limit (in seconds) - but doesn't terminate it - that would require subprocess support
 - **```test_suite("name")```** - can be used on test cases to override (or just set) the test suite they are in
