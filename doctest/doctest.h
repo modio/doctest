@@ -7987,9 +7987,11 @@ FatalConditionHandler::FatalConditionHandler() {
     // specifically from UnitTest::Run() inside of gtest.cc
 
     // the user does not want to see pop-up dialogs about crashes
+    #if (WINAPI_FAMILY == WINAPI_FAMILY_DESKTOP_APP)
     prev_error_mode_1 = SetErrorMode(
         SEM_FAILCRITICALERRORS | SEM_NOALIGNMENTFAULTEXCEPT | SEM_NOGPFAULTERRORBOX | SEM_NOOPENFILEERRORBOX
     );
+    #endif
     // This forces the abort message to go to stderr in all circumstances.
     prev_error_mode_2 = _set_error_mode(_OUT_TO_STDERR);
     // In the debug version, Visual Studio pops up a separate dialog
